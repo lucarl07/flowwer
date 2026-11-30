@@ -10,10 +10,8 @@ const brl = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 
-/** 1234.5 -> "1.234,50" */
 export const formatMoney = (value: number) => brl.format(value);
 
-/** "1.234,50" | "1234,5" | "1234.5" -> 1234.5 (retorna 0 se inválido) */
 export function parseMoney(raw: string): number {
   const text = raw.trim();
   if (!text) return 0;

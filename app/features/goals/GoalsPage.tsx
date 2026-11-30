@@ -5,11 +5,10 @@ import type { Goal } from "./Goal";
 import styles from "./GoalsPage.module.css";
 import buttons from "./Buttons.module.css";
 
-// Dados de exemplo — o João pode trocar pela fonte real
+// TODO: mudar dados de exemplo
 const INITIAL_GOALS: Goal[] = [
   { id: "1", name: "Viagem", target: 900, current: 100 },
-  { id: "2", name: "Reserva de emergência", target: 5000, current: 1250 },
-  { id: "3", name: "Notebook novo", target: 4200, current: 3000 },
+  { id: "2", name: "Notebook novo", target: 4200, current: 3000 },
 ];
 
 export default function GoalsPage() {
