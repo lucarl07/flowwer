@@ -1,0 +1,18 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-cream, #f7f3d6);
+  color: var(--color-forest-dark, #0e2f1e);
+  border-radius: 1.75rem;
+  padding: 1rem 1.5rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-serif, "Buenard", Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
