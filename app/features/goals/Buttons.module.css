@@ -1,0 +1,49 @@
+/* Botões compartilhados entre GoalsPage, GoalItem e SaveGoalsPage.
+   As variáveis de cor vêm de .goalsPage (GoalsPage.module.css). */
+
+.pill {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+.pill:hover {
+  filter: brightness(0.96);
+}
+.pill:active {
+  transform: scale(0.97);
+}
+
+.round {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.round img {
+  width: 18px;
+  height: 18px;
+}
+
+.pill:focus-visible,
+.round:focus-visible {
+  outline: 3px solid var(--goals-forest);
+  outline-offset: 2px;
+}
+
+.pink {
+  background: var(--goals-pink);
+  color: var(--goals-forest);
+}
+.dark {
+  background: var(--goals-forest);
+  color: var(--goals-lime);
+}
