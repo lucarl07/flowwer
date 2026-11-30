@@ -28,7 +28,7 @@ const spendingByCategory = [
   { name: "Alimentação", value: 5, color: "#ffb3b3" },
   { name: "Transporte", value: 5, color: "#b9dc85" },
   { name: "Moradia", value: 3, color: "#0e2f1e" },
-  { name: "Lazer", value: 1, color: "transparent" },
+  { name: "Lazer", value: 1, color: "#0b596b" },
 ];
 
 const goals = [{ id: 1, name: "Viagem", current: 100, target: 900 }];
