@@ -1,0 +1,31 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-sans, Roboto, Arial, sans-serif);
+  font-size: 0.8rem;
+}
+
+.name {
+  flex-shrink: 0;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: var(--color-pink, #ffb3b3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  min-width: 0.9rem;
+  border-radius: 999px;
+  background: var(--color-forest-dark, #0e2f1e);
+}
+
+.amount {
+  flex-shrink: 0;
+}

@@ -1,0 +1,114 @@
+@import url("https://fonts.googleapis.com/css2?family=Buenard:wght@400;700&family=Playwrite+US+Trad:wght@100..400&display=swap");
+
+.page {
+  --color-cream: #f7f3d6;
+  --color-forest: #0e3523;
+  --color-forest-dark: #0e2f1e;
+  --color-pink: #ffb3b3;
+  --color-lime: #b9dc85;
+  --color-teal: #14566e;
+  --font-script: "Playwrite US Trad", cursive;
+  --font-serif: "Buenard", Georgia, serif;
+  --font-sans: Roboto, Arial, sans-serif;
+
+  --layout-gap: 2.5rem;
+  --scallop: 1.5rem;
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow: hidden;
+  background: var(--color-forest);
+  color: var(--color-cream);
+  padding: 6rem 1.25rem calc(1.25rem + var(--layout-gap) + var(--scallop));
+  margin-bottom: calc((var(--layout-gap) + var(--scallop)) * -1);
+}
+
+@media (min-width: 640px) {
+  .page {
+    gap: 1.25rem;
+    padding: 1.25rem 2rem 1.25rem calc(2rem + var(--scallop));
+    margin-bottom: 0;
+    margin-left: calc((var(--layout-gap) + var(--scallop)) * -1);
+  }
+}
+
+.flowerTopRight {
+  position: absolute;
+  top: -2rem;
+  right: -2.5rem;
+  width: clamp(10rem, 17vw, 16rem);
+  height: auto;
+  transform: rotate(-60deg);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.header {
+  position: relative;
+  padding-right: 10rem;
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  letter-spacing: 0.06em;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.logo {
+  align-self: center;
+  justify-self: center;
+  width: min(92%, 16rem);
+  height: auto;
+  object-fit: contain;
+}
+
+@media (min-width: 1024px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .row {
+    grid-template-columns: 2.15fr 1fr;
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .page {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .grow {
+    flex: 1 1 auto;
+    min-height: 18rem;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}

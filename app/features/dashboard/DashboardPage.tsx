@@ -1,5 +1,98 @@
+import $flowerTopRight from "~/assets/images/flor.png";
+import $logoFlowwerPink from "~/assets/images/logo.png";
+
+import $iconBalance from "~/assets/icons/saldoatual.png";
+import $iconExpense from "~/assets/icons/despesas.png";
+import $iconIncome from "~/assets/icons/receita.png";
+
+import Panel from "./Panel";
+import StatCard from "./StatCard";
+import LineChart from "./LineChart";
+import DonutChart from "./DonutChart";
+import GoalProgress from "./GoalProgress";
+
+import $styles from "./DashboardPage.module.css";
+
+// TODO: substituir pelos dados reais (API/loader)
+const userName = "Usuário";
+
+const monthLabels = ["jan.", "fev.", "mar.", "abr.", "mai."];
+
+const monthlySeries = [
+  { name: "Saldo", color: "#ffb3b3", values: [12, 14, 15, 18, 24] },
+  { name: "Despesa", color: "#b9dc85", values: [10, 12, 16, 17, 20] },
+  { name: "Receita", color: "#0e2f1e", values: [8, 9, 13, 15, 16] },
+];
+
+const spendingByCategory = [
+  { name: "Alimentação", value: 5, color: "#ffb3b3" },
+  { name: "Transporte", value: 5, color: "#b9dc85" },
+  { name: "Moradia", value: 3, color: "#0e2f1e" },
+  { name: "Lazer", value: 1, color: "transparent" },
+];
+
+const goals = [{ id: 1, name: "Viagem", current: 100, target: 900 }];
+
 export default function DashboardPage() {
   return (
-    <h1>Dashboard Inicial</h1>
-  )
+    <main className={$styles.page}>
+      <img
+        src={$flowerTopRight}
+        alt=""
+        aria-hidden
+        className={$styles.flowerTopRight}
+      />
+
+      <header className={$styles.header}>
+        <h1 className={$styles.greeting}>Olá, {userName}!</h1>
+        <p className={$styles.subtitle}>
+          Aqui está um pequeno resumo das suas despesas desse mês
+        </p>
+      </header>
+
+      <div className={$styles.stats}>
+        <StatCard
+          label="Saldo atual"
+          value={750}
+          icon={$iconBalance}
+          variant="balance"
+        />
+        <StatCard
+          label="Despesas"
+          value={750}
+          icon={$iconExpense}
+          variant="expense"
+        />
+        <StatCard
+          label="Receita"
+          value={1550}
+          icon={$iconIncome}
+          variant="income"
+        />
+      </div>
+
+      <div className={$styles.row}>
+        <Panel>
+          <LineChart labels={monthLabels} series={monthlySeries} />
+        </Panel>
+        <Panel title="Gastos por categoria">
+          <DonutChart data={spendingByCategory} />
+        </Panel>
+      </div>
+
+      <div className={$styles.row}>
+        <Panel title="Minhas metas">
+          {goals.map((g) => (
+            <GoalProgress
+              key={g.id}
+              name={g.name}
+              current={g.current}
+              target={g.target}
+            />
+          ))}
+        </Panel>
+        <img src={$logoFlowwerPink} alt="Flowwer" className={$styles.logo} />
+      </div>
+    </main>
+  );
 }
