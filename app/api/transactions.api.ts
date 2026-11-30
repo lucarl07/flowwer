@@ -22,9 +22,8 @@ export interface NovaMovimentacaoDados {
   tag_ids?: number[];
 }
 
-export function buscarMovimentacoes(mes?: number, ano?: number) {
-  const query = mes && ano ? `?mes=${mes}&ano=${ano}` : "";
-  return apiFetch<Movimentacao[]>(`/movimentacoes${query}`);
+export function buscarMovimentacoes(page: number = 1, limit: number = 10) {
+  return apiFetch<Movimentacao[]>(`/movimentacoes?page=${page}&limit=${limit}`);
 }
 
 export function criarMovimentacao(dados: NovaMovimentacaoDados) {
