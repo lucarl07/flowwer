@@ -1,0 +1,67 @@
+.page {
+  --goals-forest: var(--color-forest, #0e3523);
+  --goals-cream: #f6f2d4;
+  --goals-sand: #e0dfc2;
+  --goals-pink: #ffb3b3;
+  --goals-lime: #b8e986;
+  --goals-muted: #8a8a72;
+
+  background: var(--color-forest, #0e3523);
+  color: var(--goals-forest);
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  padding: 24px;
+}
+
+.card {
+  background: var(--goals-cream);
+  border-radius: 20px;
+  padding: 24px 28px;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+@media (min-width: 640px) {
+  .page {
+    margin-left: -4rem;
+    padding-left: 4rem;
+    padding-top: 24px;
+  }
+}
+
+@media (max-width: 639px) {
+  .page {
+    padding: 104px 16px 16px;
+  }
+  .card {
+    padding: 20px 16px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 2px solid #a9a894;
+}
+
+.empty {
+  margin: 48px 0;
+  text-align: center;
+  color: var(--goals-muted);
+}
