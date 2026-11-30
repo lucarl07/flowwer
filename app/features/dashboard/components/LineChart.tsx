@@ -1,4 +1,4 @@
-import useElementSize from "./useElementSize";
+import useElementSize from "~/utils/useElementSize";
 
 import $styles from "./LineChart.module.css";
 

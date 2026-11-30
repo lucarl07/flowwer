@@ -5,11 +5,11 @@ import $iconBalance from "~/assets/icons/saldoatual.png";
 import $iconExpense from "~/assets/icons/despesas.png";
 import $iconIncome from "~/assets/icons/receita.png";
 
-import Panel from "./Panel";
-import StatCard from "./StatCard";
-import LineChart from "./LineChart";
-import DonutChart from "./DonutChart";
-import GoalProgress from "./GoalProgress";
+import Panel from "./components/Panel";
+import StatCard from "./components/StatCard";
+import LineChart from "./components/LineChart";
+import DonutChart from "./components/DonutChart";
+import GoalProgress from "./components/GoalProgress";
 
 import $styles from "./DashboardPage.module.css";
 
