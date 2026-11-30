@@ -1,5 +1,5 @@
 import GoalProgressBar from "./GoalProgressBar";
-import { formatMoney, type Goal } from "./Goal";
+import { formatMoney, type Goal } from "../utils/Goal";
 import pencilIcon from "~/assets/icons/ediçao/editar.png";
 import trashIcon from "~/assets/icons/ediçao/deletar.png";
 import styles from "./GoalItem.module.css";

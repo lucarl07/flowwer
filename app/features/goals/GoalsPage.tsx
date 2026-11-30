@@ -1,7 +1,7 @@
 import { useState } from "react";
-import GoalItem from "./GoalItem";
+import GoalItem from "./components/GoalItem";
 import SaveGoalsPage from "./SaveGoalsPage";
-import type { Goal } from "./Goal";
+import type { Goal } from "./utils/Goal";
 import styles from "./GoalsPage.module.css";
 import buttons from "./Buttons.module.css";
 

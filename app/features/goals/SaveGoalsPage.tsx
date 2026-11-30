@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatMoney, parseMoney, type Goal } from "./Goal";
+import { formatMoney, parseMoney, type Goal } from "./utils/Goal";
 import targetIcon from "~/assets/icons/barrafixa/metas.png";
 import styles from "./SaveGoalsPage.module.css";
 import buttons from "./Buttons.module.css";
