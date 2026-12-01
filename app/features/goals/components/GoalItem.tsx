@@ -4,6 +4,7 @@ import pencilIcon from "~/assets/icons/ediçao/editar.png";
 import trashIcon from "~/assets/icons/ediçao/deletar.png";
 import styles from "./GoalItem.module.css";
 import buttons from "../Buttons.module.css";
+import { formatCurrency, toReais } from "~/utils/money";
 
 type Props = {
   goal: Goal;
@@ -19,7 +20,7 @@ export default function GoalItem({ goal, onEdit, onDelete }: Props) {
       <GoalProgressBar current={goal.current} target={goal.target} />
 
       <span className={styles.values}>
-        {formatMoney(goal.current)}/{formatMoney(goal.target)}
+        {formatCurrency(toReais(goal.current))} / {formatMoney(toReais(goal.target))}
       </span>
 
       <button
