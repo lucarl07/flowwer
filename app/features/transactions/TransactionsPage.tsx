@@ -18,7 +18,29 @@ export default function TransactionsPage() {
     buscarMovimentacoes(page),
   );
   const categories = useBrowserQuery(["categorias"], buscarCategorias);
-  const items = Array.isArray(transactions.data) ? transactions.data : [];
+  const validResponse =
+    Array.isArray(transactions.data) &&
+    transactions.data.every(
+      (item) =>
+        item &&
+        typeof item.id === "number" &&
+        typeof item.categoria_id === "number" &&
+        (item.tipo === "gasto" || item.tipo === "ganho") &&
+        typeof item.descricao === "string" &&
+        typeof item.valor === "number" &&
+        Number.isFinite(item.valor) &&
+        typeof item.data_movimentacao === "string" &&
+        /^\d{4}-\d{2}-\d{2}/.test(item.data_movimentacao) &&
+        (item.tags == null ||
+          (Array.isArray(item.tags) &&
+            item.tags.every(
+              (tag) =>
+                tag &&
+                typeof tag.id === "number" &&
+                typeof tag.nome === "string",
+            ))),
+    );
+  const items = validResponse ? transactions.data! : [];
   const filtered = items.filter((item) => {
     const [year, monthNumber] = item.data_movimentacao
       .slice(0, 10)
@@ -40,10 +62,8 @@ export default function TransactionsPage() {
             ‹
           </button>
           <h1>
-            {month.toLocaleDateString("pt-BR", {
-              month: "long",
-              year: "numeric",
-            })}
+            {month.toLocaleDateString("pt-BR", { month: "long" })}{" "}
+            {month.getFullYear()}
           </h1>
           <button onClick={() => changeMonth(1)} aria-label="Próximo mês">
             ›
@@ -74,7 +94,7 @@ export default function TransactionsPage() {
             Não foi possível carregar movimentações. Verifique a conexão com a
             API.
           </p>
-        ) : !Array.isArray(transactions.data) ? (
+        ) : !validResponse ? (
           <p role="alert">
             A resposta da API de movimentações é incompatível com esta tela.
           </p>

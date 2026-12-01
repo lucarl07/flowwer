@@ -6,9 +6,14 @@ import { buscarResumoDashboard } from "~/api/dashboard.api";
 import balanceIcon from "~/assets/icons/saldoatual.png";
 import expenseIcon from "~/assets/icons/despesas.png";
 import incomeIcon from "~/assets/icons/receita.png";
-import { formatCurrency, fromCentavos, type Centavos } from "~/utils/money";
+import {
+  formatCurrency,
+  fromCentavos,
+  parseCurrency,
+  toCentavos,
+  type Centavos,
+} from "~/utils/money";
 import { criarMovimentacao } from "~/api/transactions.api";
-import { parseCurrency, toCentavos } from "~/utils/money";
 import { useBrowserQuery } from "./useBrowserQuery";
 import styles from "./Transactions.module.css";
 
@@ -74,21 +79,26 @@ export default function SaveTransactionPage() {
           {
             label: "Saldo atual",
             icon: balanceIcon,
+            variant: styles.balanceIcon,
             value: dashboard.data?.saldo_atual,
           },
           {
             label: "Despesas",
             icon: expenseIcon,
+            variant: styles.expenseIcon,
             value: dashboard.data?.total_despesas,
           },
           {
             label: "Receita",
             icon: incomeIcon,
+            variant: styles.incomeIcon,
             value: dashboard.data?.total_receitas,
           },
         ].map((stat) => (
           <div className={styles.stat} key={stat.label}>
-            <img src={stat.icon} alt="" />
+            <span className={`${styles.statIcon} ${stat.variant}`}>
+              <img src={stat.icon} alt="" />
+            </span>
             <div>
               <span>{stat.label}</span>
               <strong>

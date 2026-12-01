@@ -58,4 +58,12 @@ describe("telas financeiras", () => {
       "Não foi possível carregar movimentações",
     );
   });
+  it("informa contrato incompatível sem quebrar a tela", async () => {
+    vi.mocked(buscarCategorias).mockResolvedValue([]);
+    vi.mocked(buscarMovimentacoes).mockResolvedValue([
+      { id: 1, categoriaId: 2, tipo: "SAIDA", dataMovimentacao: "2026-11-01" },
+    ] as never);
+    renderPage(<TransactionsPage />, "/transactions");
+    expect(await screen.findByRole("alert")).toHaveTextContent("incompatível");
+  });
 });

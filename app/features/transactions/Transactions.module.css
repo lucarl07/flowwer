@@ -34,6 +34,10 @@
   gap: 0.6rem;
   margin: 1rem 0;
 }
+.filters label {
+  min-width: 0;
+  max-width: 100%;
+}
 .filters select {
   border: 0;
   border-radius: 2rem;
@@ -41,6 +45,7 @@
   background: #e0dfc4;
   color: #777b69;
   font-family: Buenard, serif;
+  max-width: 100%;
 }
 .list {
   list-style: none;
@@ -50,6 +55,7 @@
 }
 .row {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
   padding: 1rem 0.5rem;
@@ -70,7 +76,7 @@
   font-weight: 700;
 }
 .description {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -84,6 +90,7 @@
 .description span {
   color: #718268;
   font-size: 1.25rem;
+  overflow-wrap: anywhere;
 }
 .description small {
   display: inline-block;
@@ -243,6 +250,8 @@
 .categoryCard strong {
   font-size: 1.2rem;
   font-weight: 400;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .cardActions {
   position: absolute;
@@ -390,9 +399,26 @@
   border-radius: 1.25rem;
   background: #f7f4d5;
 }
-.stat img {
+.statIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 3.5rem;
   height: 3.5rem;
+  border-radius: 50%;
+}
+.balanceIcon {
+  background: #ffb3b3;
+}
+.expenseIcon {
+  background: #1b5e7a;
+}
+.incomeIcon {
+  background: #bcd883;
+}
+.statIcon img {
+  width: 60%;
+  height: 60%;
   object-fit: contain;
 }
 .stat div {
@@ -411,7 +437,7 @@
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
-  .stat img {
+  .statIcon {
     width: 2.5rem;
     height: 2.5rem;
   }
