@@ -58,4 +58,4 @@ Criar uma plataforma web para que os usuários possam registrar movimentações 
 |---|---|---|---|---|---|
 | **Web** | • UI/UX design;<br>• Páginas:<br>◦ Home (Landing Page)<br>◦ Login<br>◦ Cadastro <br>◦ Documentação geral<br>| Páginas:<br>• Início (Dashboard)<br>• Metas | Chamadas de API | • Config. do router<br>• Testes automatizados<br>• Suporte geral | Páginas:<br>• Categorias<br>• Movimentações |
 | **Mobile** | • Relatório final<br>• (+ mesmo da web) | • Diagrama UML<br>• (+ mesmo da web) | • (mesmo da web) | • (mesmo da web)<br>• (- testes) | • (mesmo da web) |
-| **Back-end** | • Metas  • AporteMetas | • Swagger (Docs.) • Usuários • Recorrências|• Categorias • Tags| Movimentações| Banco de dados |
+| **Back-end** | • Metas  • AporteMetas | • Swagger (Docs.) • Usuários • Recorrências | • Categorias | Movimentações | Banco de dados |
