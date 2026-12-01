@@ -1,5 +1,5 @@
 // O mensageiro central que usa fetch e envia o token!
-const API_URL = "http://localhost:8080";
+const API_URL = "http://localhost:8080/api";
 
 export async function apiFetch<T>(
   endpoint: string,
