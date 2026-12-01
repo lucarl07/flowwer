@@ -21,13 +21,14 @@ export interface NovaMovimentacaoDados {
   // tag_ids?: number[];
 }
 
-export function buscarMovimentacoes(pagina: number = 1) {
+export async function buscarMovimentacoes(pagina: number = 1) {
   return apiFetch<Movimentacao[]>(`/movimentacoes?pagina=${pagina}`);
 }
 
-export function criarMovimentacao(dados: NovaMovimentacaoDados) {
+export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
   return apiFetch<Movimentacao>("/movimentacoes", {
     method: "POST",
     body: JSON.stringify(dados),
   });
 }
+
