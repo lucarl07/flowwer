@@ -1,3 +1,4 @@
+import { formatCurrency } from "~/utils/money";
 import $styles from "./StatCard.module.css";
 
 export type StatCardVariant = "balance" | "expense" | "income";
@@ -8,12 +9,6 @@ interface StatCardProps {
   icon: string;
   variant: StatCardVariant;
 }
-
-const formatMoney = (n: number) =>
-  n.toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 export default function StatCard({
   label,
@@ -28,7 +23,7 @@ export default function StatCard({
       </div>
       <div className={$styles.info}>
         <span className={$styles.label}>{label}</span>
-        <strong className={$styles.value}>{formatMoney(value)}</strong>
+        <strong className={$styles.value}>{formatCurrency(value)}</strong>
       </div>
     </article>
   );
