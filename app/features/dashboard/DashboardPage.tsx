@@ -11,18 +11,17 @@ import LineChart from "./components/LineChart";
 import DonutChart from "./components/DonutChart";
 import GoalProgress from "./components/GoalProgress";
 
+import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react";
+import { format, parse } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+import { fromCentavos, type Centavos } from "~/utils/money";
+import { buscarSaldo, buscarEvolucaoSaldo } from "~/api/transactions.api";
 import $styles from "./DashboardPage.module.css";
 
 // TODO: substituir pelos dados reais (API/loader)
 const userName = "Usuário";
-
-const monthLabels = ["jan.", "fev.", "mar.", "abr.", "mai."];
-
-const monthlySeries = [
-  { name: "Saldo", color: "#ffb3b3", values: [12, 14, 15, 18, 24] },
-  { name: "Despesa", color: "#b9dc85", values: [10, 12, 16, 17, 20] },
-  { name: "Receita", color: "#0e2f1e", values: [8, 9, 13, 15, 16] },
-];
 
 const spendingByCategory = [
   { name: "Alimentação", value: 5, color: "#ffb3b3" },
@@ -34,6 +33,38 @@ const spendingByCategory = [
 const goals = [{ id: 1, name: "Viagem", current: 100, target: 900 }];
 
 export default function DashboardPage() {
+  const { data } = useQuery({
+    queryKey: ['saldos'],
+    queryFn: async () => buscarSaldo()
+  })
+
+  const { data: evolucao } = useQuery({
+    queryKey: ["evolucao-saldo", 6],
+    queryFn: () => buscarEvolucaoSaldo(6),
+  });
+
+  const BRLData = {
+    saldo: fromCentavos(data ? data.saldo : 0 as Centavos),
+    totalSaidas: fromCentavos(data ? data.totalSaidas : 0 as Centavos),
+    totalEntradas: fromCentavos(data ? data.totalEntradas : 0 as Centavos),
+  }
+
+  const { monthLabels, monthlySeries } = useMemo(() => {
+    const meses = evolucao ?? [];
+    const emReais = (centavos: number) => centavos / 100;
+
+    return {
+      monthLabels: meses.map(
+        (m) => `${format(parse(m.mes, "yyyy-MM", new Date()), "MMM", { locale: ptBR })}.`
+      ),
+      monthlySeries: [
+        { name: "Saldo", color: "#ffb3b3", values: meses.map((m) => emReais(m.saldo)) },
+        { name: "Despesa", color: "#b9dc85", values: meses.map((m) => emReais(m.despesa)) },
+        { name: "Receita", color: "#0e2f1e", values: meses.map((m) => emReais(m.receita)) },
+      ],
+    };
+  }, [evolucao]);
+
   return (
     <main className={$styles.page}>
       <img
@@ -46,26 +77,26 @@ export default function DashboardPage() {
       <header className={$styles.header}>
         <h1 className={$styles.greeting}>Olá, {userName}!</h1>
         <p className={$styles.subtitle}>
-          Aqui está um pequeno resumo das suas despesas desse mês
+          Aqui está um pequeno resumo das suas despesas desse mês...
         </p>
       </header>
 
       <div className={$styles.stats}>
         <StatCard
           label="Saldo atual"
-          value={750}
+          value={BRLData.saldo}
           icon={$iconBalance}
           variant="balance"
         />
         <StatCard
           label="Despesas"
-          value={750}
+          value={BRLData.totalSaidas} 
           icon={$iconExpense}
           variant="expense"
         />
         <StatCard
           label="Receita"
-          value={1550}
+          value={BRLData.totalEntradas} 
           icon={$iconIncome}
           variant="income"
         />
