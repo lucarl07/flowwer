@@ -1,7 +1,12 @@
-﻿import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { criarCategoria } from "~/api/categories.api";
+import {
+  atualizarCategoria,
+  buscarCategoria,
+  criarCategoria,
+} from "~/api/categories.api";
+import { useBrowserQuery } from "~/features/transactions/useBrowserQuery";
 import styles from "~/features/transactions/Transactions.module.css";
 
 export default function SaveCategoriesPage() {
@@ -14,18 +19,54 @@ export default function SaveCategoriesPage() {
   const client = useQueryClient();
   const [name, setName] = useState(visual ? "Alimentação" : "");
   const [type, setType] = useState<"gasto" | "ganho">("gasto");
+  const [color, setColor] = useState("#bcd883");
+  const [icon, setIcon] = useState("flor");
+  const existing = useBrowserQuery(
+    ["categoria", categoryId],
+    () => buscarCategoria(Number(categoryId)),
+    Boolean(categoryId) && visual,
+  );
+  useEffect(() => {
+    if (existing.data) {
+      setName(existing.data.nome);
+      setType(existing.data.tipo);
+      setColor(existing.data.cor || "#bcd883");
+      setIcon(existing.data.icone || "flor");
+    }
+  }, [existing.data]);
   const save = useMutation({
-    mutationFn: criarCategoria,
+    mutationFn: (data: {
+      nome: string;
+      tipo: "gasto" | "ganho";
+      cor?: string;
+      icone?: string;
+    }) =>
+      categoryId
+        ? atualizarCategoria(Number(categoryId), data)
+        : criarCategoria(data),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["categorias"] });
-      navigate(`/categories${visual ? "?visual=1" : ""}`);
+      if (categoryId)
+        await client.invalidateQueries({ queryKey: ["categoria", categoryId] });
+      navigate(`/categories${visual ? "?visual=1" : ""}`, {
+        state: {
+          success: categoryId
+            ? "Categoria atualizada."
+            : "Categoria cadastrada.",
+        },
+      });
     },
   });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (name.trim().length >= 3) save.mutate({ nome: name.trim(), tipo: type });
+    if (name.trim().length >= 3)
+      save.mutate({
+        nome: name.trim(),
+        tipo: type,
+        ...(visual ? { cor: color, icone: icon } : {}),
+      });
   }
-  if (categoryId)
+  if (categoryId && !visual)
     return (
       <main className={styles.page}>
         <section className={styles.panel}>
@@ -37,20 +78,27 @@ export default function SaveCategoriesPage() {
         </section>
       </main>
     );
+  if (categoryId && existing.isPending)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel}>Carregando categoria…</section>
+      </main>
+    );
+  if (categoryId && existing.isError)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel} role="alert">
+          Não foi possível carregar a categoria.
+        </section>
+      </main>
+    );
   return (
     <main className={`${styles.page} ${styles.categoryFormPage}`}>
       <section className={`${styles.panel} ${styles.categoryForm}`}>
         <div className={styles.preview}>
           <div className={styles.categoryCard}>
             <strong>{name.trim() || "Nome da categoria"}</strong>
-            {visual ? (
-              <>
-                <span>267,00</span>
-                <span>35%</span>
-              </>
-            ) : (
-              <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
-            )}
+            <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
           </div>
         </div>
         <form className={styles.categoryFields} onSubmit={submit}>
@@ -64,9 +112,10 @@ export default function SaveCategoriesPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <label className={visual ? styles.previewType : undefined}>
+          <label>
             Tipo
             <select
+              aria-label="Tipo"
               value={type}
               onChange={(e) => setType(e.target.value as "gasto" | "ganho")}
             >
@@ -74,6 +123,32 @@ export default function SaveCategoriesPage() {
               <option value="ganho">Receita</option>
             </select>
           </label>
+          {visual && (
+            <details>
+              <summary>Cor e ícone</summary>
+              <label>
+                Cor
+                <input
+                  type="color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                />
+              </label>
+              <label>
+                Ícone
+                <select
+                  aria-label="Ícone"
+                  value={icon}
+                  onChange={(e) => setIcon(e.target.value)}
+                >
+                  <option value="flor">Flor</option>
+                  <option value="saldo">Carteira</option>
+                  <option value="receita">Receita</option>
+                  <option value="despesa">Despesa</option>
+                </select>
+              </label>
+            </details>
+          )}
           {save.isError && (
             <p role="alert">Não foi possível salvar: {save.error.message}</p>
           )}

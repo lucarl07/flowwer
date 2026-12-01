@@ -1,6 +1,11 @@
-﻿import { useState } from "react";
-import { Link } from "react-router";
-import { buscarMovimentacoes } from "~/api/transactions.api";
+import { useState } from "react";
+import { Link, useLocation } from "react-router";
+import {
+  buscarMovimentacoes,
+  excluirMovimentacao,
+} from "~/api/transactions.api";
+import { buscarTags } from "~/api/tags.api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { buscarCategorias } from "~/api/categories.api";
 import editIcon from "~/assets/icons/ediçao/editar.png";
 import deleteIcon from "~/assets/icons/ediçao/deletar.png";
@@ -9,6 +14,7 @@ import { useBrowserQuery } from "./useBrowserQuery";
 import styles from "./Transactions.module.css";
 
 export default function TransactionsPage() {
+  const location = useLocation();
   const visual =
     import.meta.env.DEV &&
     typeof window !== "undefined" &&
@@ -20,8 +26,38 @@ export default function TransactionsPage() {
   );
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
-  const transactions = useBrowserQuery(["movimentacoes", page], () =>
-    buscarMovimentacoes(page),
+  const [search, setSearch] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const client = useQueryClient();
+  const tags = useBrowserQuery(["tags"], buscarTags, visual);
+  const remove = useMutation({
+    mutationFn: excluirMovimentacao,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["movimentacoes"] });
+      await client.invalidateQueries({ queryKey: ["dashboard"] });
+      await client.invalidateQueries({ queryKey: ["categorias"] });
+    },
+  });
+  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
+  const transactions = useBrowserQuery(
+    [
+      "movimentacoes",
+      page,
+      ...(visual ? [monthKey, category, tagFilter, search] : []),
+    ],
+    () =>
+      buscarMovimentacoes(
+        page,
+        10,
+        visual
+          ? {
+              mes: monthKey,
+              categoria: category,
+              tag: tagFilter,
+              busca: search,
+            }
+          : undefined,
+      ),
   );
   const categories = useBrowserQuery(["categorias"], buscarCategorias);
   const validResponse =
@@ -55,14 +91,21 @@ export default function TransactionsPage() {
     return (
       year === month.getFullYear() &&
       monthNumber === month.getMonth() + 1 &&
-      (!category || String(item.categoria_id) === category)
+      (!category || String(item.categoria_id) === category) &&
+      (!tagFilter || item.tags?.some((t) => String(t.id) === tagFilter)) &&
+      item.descricao
+        .toLocaleLowerCase("pt-BR")
+        .includes(search.toLocaleLowerCase("pt-BR"))
     );
   });
-  const changeMonth = (amount: number) =>
+  const changeMonth = (amount: number) => {
+    setPage(1);
     setMonth(new Date(month.getFullYear(), month.getMonth() + amount, 1));
+  };
   return (
     <main className={`${styles.page} ${styles.transactionListPage}`}>
       <section className={`${styles.panel} ${styles.transactionListPanel}`}>
+        {(location.state?.success || remove.isSuccess) && <p role="status">{remove.isSuccess ? "Movimentação excluída." : location.state.success}</p>}
         <header className={styles.month}>
           <button onClick={() => changeMonth(-1)} aria-label="Mês anterior">
             ‹
@@ -80,7 +123,10 @@ export default function TransactionsPage() {
             <span className={styles.srOnly}>Filtrar por categoria</span>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setPage(1);
+                setCategory(e.target.value);
+              }}
             >
               <option value="">Categorias</option>
               {(Array.isArray(categories.data) ? categories.data : []).map(
@@ -92,13 +138,38 @@ export default function TransactionsPage() {
               )}
             </select>
           </label>
-          <button
-            className={styles.filterPlaceholder}
-            disabled
-            title="Aguardando integração de tags"
-          >
-            Tags
-          </button>
+          <label>
+            <span className={styles.srOnly}>Filtrar por tag</span>
+            <select
+              disabled={!visual}
+              value={tagFilter}
+              onChange={(e) => {
+                setPage(1);
+                setTagFilter(e.target.value);
+              }}
+            >
+              <option value="">Tags</option>
+              {visual &&
+                tags.data?.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nome}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <details>
+            <summary>Pesquisar</summary>
+            <label>
+              Descrição
+              <input
+                value={search}
+                onChange={(e) => {
+                  setPage(1);
+                  setSearch(e.target.value);
+                }}
+              />
+            </label>
+          </details>
         </div>
         {transactions.isPending ? (
           <p>Carregando movimentações…</p>
@@ -132,9 +203,11 @@ export default function TransactionsPage() {
                 <div className={styles.description}>
                   <strong>
                     {item.descricao}
-                    {visual && <span className={styles.recurring}> ⇄</span>}
-                    {visual && item.id === 2 && (
-                      <small className={styles.monthly}>mensal</small>
+                    {item.repeticao && item.repeticao !== "nenhuma" && (
+                      <span className={styles.recurring}> ⇄</span>
+                    )}
+                    {item.repeticao && item.repeticao !== "nenhuma" && (
+                      <small className={styles.monthly}>{item.repeticao}</small>
                     )}
                   </strong>
                   <span>
@@ -162,30 +235,54 @@ export default function TransactionsPage() {
                     "",
                   )}
                 </strong>
-                <button
+                <Link
                   className={`${styles.iconButton} ${styles.pink}`}
-                  disabled
-                  title="Edição depende de um endpoint disponível"
-                  aria-label="Editar indisponível"
+                  to={visual ? `/transactions/edit/${item.id}?visual=1` : "#"}
+                  onClick={(e) => {
+                    if (!visual) e.preventDefault();
+                  }}
+                  aria-disabled={!visual}
+                  title={
+                    visual
+                      ? "Editar movimentação"
+                      : "Edição depende de integração"
+                  }
+                  aria-label={
+                    visual ? `Editar ${item.descricao}` : "Editar indisponível"
+                  }
                 >
                   <img src={editIcon} alt="" />
-                </button>
+                </Link>
                 <button
                   className={`${styles.iconButton} ${styles.green}`}
-                  disabled
-                  title="Exclusão depende de um endpoint disponível"
-                  aria-label="Excluir indisponível"
+                  disabled={!visual || remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Excluir a movimentação "${item.descricao}"?`,
+                      )
+                    )
+                      remove.mutate(item.id);
+                  }}
+                  title={
+                    visual
+                      ? "Excluir movimentação"
+                      : "Exclusão depende de integração"
+                  }
+                  aria-label={
+                    visual
+                      ? `Excluir ${item.descricao}`
+                      : "Excluir indisponível"
+                  }
                 >
                   <img src={deleteIcon} alt="" />
                 </button>
-                {visual && item.id === 3 && (
-                  <span className={styles.budgetNotice}>
-                    essa categoria atingiu o limite do orçamento
-                  </span>
-                )}
               </li>
             ))}
           </ul>
+        )}
+        {remove.isError && (
+          <p role="alert">Não foi possível excluir: {remove.error.message}</p>
         )}
         <div className={styles.bottom}>
           <div

@@ -31,12 +31,25 @@
 }
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin: 1rem 0;
 }
 .filters label {
   min-width: 0;
   max-width: 100%;
+}
+.filters details {
+  min-width: 0;
+  max-width: 100%;
+}
+.filters details[open] {
+  flex: 1 1 100%;
+}
+.filters details input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .filters select {
   border: 0;
@@ -859,5 +872,12 @@
   }
   .categoryFormPage {
     padding-bottom: 66px;
+  }
+}
+@media (min-width: 701px) {
+  .stat strong {
+    font-size: clamp(1.25rem, 2.7vw, 2.25rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

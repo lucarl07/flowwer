@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 export function useBrowserQuery<T>(
   key: readonly unknown[],
   queryFn: () => Promise<T>,
+  enabled = true,
 ) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -15,7 +16,7 @@ export function useBrowserQuery<T>(
   return useQuery({
     queryKey: [...key, visual ? "visual" : "api"],
     queryFn,
-    enabled: ready,
+    enabled: ready && enabled,
     retry: false,
   });
 }

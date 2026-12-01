@@ -13,3 +13,7 @@ A API atual usa `localStorage` para o token; a interface só inicia consultas no
 Na base `43e48e2` do frontend, a verificação de tipos aponta erros nas rotas `app/routes/goals/create.tsx` e `app/routes/goals/edit.tsx`, que renderizam `SaveGoalsPage` sem as propriedades obrigatórias. Os testes existentes de login renderizam o componente sem o contexto de React Router e falham ao montar `Link`. O script `lint` invoca `eslint`, mas o pacote não consta nas dependências instaladas. Essas áreas não foram alteradas por este trabalho.
 
 Na auditoria, um navegador automatizado mediu as quatro telas em larguras de 320 a 1366 pixels, incluindo textos e valores extensos. Após os ajustes de largura, não houve transbordamento horizontal nos casos testados. A inspeção em dispositivos físicos continua recomendada.
+
+## Demonstração funcional isolada
+
+A demonstração persistente agora permite testar edição, exclusão, tags, filtros e recorrências com data final; as operações usam somente dados locais de teste. Consulte [PREVIA-VISUAL.md](PREVIA-VISUAL.md). As limitações e incompatibilidades descritas acima continuam válidas para a integração real.

@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { buscarCategorias } from "~/api/categories.api";
@@ -13,7 +13,13 @@ import {
   toCentavos,
   type Centavos,
 } from "~/utils/money";
-import { criarMovimentacao } from "~/api/transactions.api";
+import {
+  atualizarMovimentacao,
+  buscarMovimentacao,
+  criarMovimentacao,
+  type NovaMovimentacaoDados,
+} from "~/api/transactions.api";
+import { buscarTags } from "~/api/tags.api";
 import { useBrowserQuery } from "./useBrowserQuery";
 import styles from "./Transactions.module.css";
 
@@ -33,11 +39,48 @@ export default function SaveTransactionPage() {
   const [date, setDate] = useState(visual ? "2026-06-05" : "");
   const [category, setCategory] = useState(visual ? "1" : "");
   const [validation, setValidation] = useState("");
+  const [tag, setTag] = useState("");
+  const [repeat, setRepeat] = useState("nenhuma");
+  const [repeatEnd, setRepeatEnd] = useState("");
+  const tags = useBrowserQuery(["tags"], buscarTags, visual);
+  const existing = useBrowserQuery(
+    ["movimentacao", transactionId],
+    () => buscarMovimentacao(Number(transactionId)),
+    visual && Boolean(transactionId),
+  );
+  useEffect(() => {
+    if (existing.data) {
+      const item = existing.data;
+      setDescription(item.descricao);
+      setValue((item.valor / 100).toFixed(2).replace(".", ","));
+      setType(item.tipo);
+      setDate(item.data_movimentacao.slice(0, 10));
+      setCategory(String(item.categoria_id));
+      setTag(String(item.tags?.[0]?.id || ""));
+      setRepeat(item.repeticao || "nenhuma");
+      setRepeatEnd(item.fim_repeticao || "");
+    }
+  }, [existing.data]);
   const save = useMutation({
-    mutationFn: criarMovimentacao,
+    mutationFn: (data: NovaMovimentacaoDados) =>
+      transactionId
+        ? atualizarMovimentacao(Number(transactionId), data)
+        : criarMovimentacao(data),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["movimentacoes"] });
-      navigate(`/transactions${visual ? "?visual=1" : ""}`);
+      await client.invalidateQueries({ queryKey: ["dashboard"] });
+      await client.invalidateQueries({ queryKey: ["categorias"] });
+      if (transactionId)
+        await client.invalidateQueries({
+          queryKey: ["movimentacao", transactionId],
+        });
+      navigate(`/transactions${visual ? "?visual=1" : ""}`, {
+        state: {
+          success: transactionId
+            ? "Movimentação atualizada."
+            : "Movimentação cadastrada.",
+        },
+      });
     },
   });
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -45,6 +88,12 @@ export default function SaveTransactionPage() {
     const amount = parseCurrency(value);
     if (!description.trim()) {
       setValidation("Informe uma descrição.");
+      return;
+    }
+    if (visual && repeat !== "nenhuma" && (!repeatEnd || repeatEnd < date)) {
+      setValidation(
+        "Informe uma data final igual ou posterior à data da movimentação.",
+      );
       return;
     }
     if (
@@ -62,9 +111,16 @@ export default function SaveTransactionPage() {
       tipo: type,
       data_movimentacao: `${date}T00:00:00Z`,
       categoria_id: Number(category),
+      ...(visual
+        ? {
+            tag_ids: tag ? [Number(tag)] : [],
+            repeticao: repeat,
+            fim_repeticao: repeat === "nenhuma" ? undefined : repeatEnd,
+          }
+        : {}),
     });
   }
-  if (transactionId)
+  if (transactionId && !visual)
     return (
       <main className={styles.page}>
         <section className={styles.panel}>
@@ -73,6 +129,20 @@ export default function SaveTransactionPage() {
           <Link className={styles.primary} to="/transactions">
             Voltar
           </Link>
+        </section>
+      </main>
+    );
+  if (transactionId && existing.isPending)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel}>Carregando movimentação…</section>
+      </main>
+    );
+  if (transactionId && existing.isError)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel} role="alert">
+          Não foi possível carregar a movimentação.
         </section>
       </main>
     );
@@ -108,7 +178,7 @@ export default function SaveTransactionPage() {
               <strong>
                 {typeof stat.value === "number" && Number.isFinite(stat.value)
                   ? formatCurrency(fromCentavos(stat.value as Centavos))
-                      .replace(/^R\$\s*/, "")
+                      .replace(/R\$\s*/, "")
                       .replace(/\./g, "")
                   : "—"}
               </strong>
@@ -121,6 +191,9 @@ export default function SaveTransactionPage() {
           onSubmit={submit}
           className={`${styles.form} ${visual ? styles.visualForm : ""}`}
         >
+          {visual && transactionId && repeat !== "nenhuma" && (
+            <p>Alterações afetam apenas esta ocorrência.</p>
+          )}
           <label className={styles.half}>
             Descrição
             <input
@@ -143,6 +216,7 @@ export default function SaveTransactionPage() {
           <label className={styles.third}>
             Tipo
             <select
+              aria-label="Tipo"
               value={type}
               onChange={(e) => {
                 setType(e.target.value as "gasto" | "ganho");
@@ -155,8 +229,23 @@ export default function SaveTransactionPage() {
           </label>
           <label className={styles.third}>
             Repetir
-            <select disabled title="Aguardando integração com recorrências">
-              <option>{visual ? "mês" : "Indisponível"}</option>
+            <select
+              aria-label="Repetir"
+              disabled={!visual}
+              value={repeat}
+              onChange={(e) => setRepeat(e.target.value)}
+              title={
+                visual
+                  ? "Repetição na demonstração"
+                  : "Aguardando integração com recorrências"
+              }
+            >
+              <option value="nenhuma">
+                {visual ? "Não repetir" : "Indisponível"}
+              </option>
+              <option value="mensal">Mensal</option>
+              <option value="semanal">Semanal</option>
+              <option value="anual">Anual</option>
             </select>
           </label>
           <label className={styles.third}>
@@ -164,18 +253,32 @@ export default function SaveTransactionPage() {
             <input
               required
               type="date"
+              aria-label="Data"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
             {visual && (
-              <span className={styles.visualDate}>
+              <span className={styles.visualDate} aria-hidden="true">
                 {date ? `${date.slice(8, 10)}/${date.slice(5, 7)}` : ""}
               </span>
             )}
           </label>
+          {visual && repeat !== "nenhuma" && (
+            <label className={styles.half}>
+              Repetir até
+              <input
+                type="date"
+                required
+                min={date}
+                value={repeatEnd}
+                onChange={(e) => setRepeatEnd(e.target.value)}
+              />
+            </label>
+          )}
           <label className={styles.half}>
             Categoria
             <select
+              aria-label="Categoria"
               required
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -192,12 +295,23 @@ export default function SaveTransactionPage() {
           </label>
           <label className={styles.half}>
             Tag
-            <select disabled title="Aguardando integração de tags">
-              <option>{visual ? "" : "Indisponível"}</option>
+            <select
+              aria-label="Tag"
+              disabled={!visual}
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              title={
+                visual ? "Tag da demonstração" : "Aguardando integração de tags"
+              }
+            >
+              <option value="">{visual ? "Sem tag" : "Indisponível"}</option>
+              {visual &&
+                tags.data?.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nome}
+                  </option>
+                ))}
             </select>
-            {visual && (
-              <span className={styles.visualTag}>x&nbsp; shopping</span>
-            )}
           </label>
           {categories.isError && (
             <p role="alert">Não foi possível carregar categorias.</p>

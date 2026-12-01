@@ -11,7 +11,8 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "preview:visual": "node scripts/visual-preview.mjs"
+    "preview:visual": "node scripts/visual-preview.mjs",
+    "test:demo": "node --test scripts/visual-preview.check.mjs"
   },
   "dependencies": {
     "@react-router/node": "^8.5.1",
