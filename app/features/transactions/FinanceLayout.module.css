@@ -1,0 +1,156 @@
+﻿.frame {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background: #eff0f5;
+  padding: 1.3vh 4.1vw;
+}
+.layout {
+  display: flex;
+  min-height: 97.4dvh;
+  background: #0a3323;
+  position: relative;
+}
+.sidebar {
+  position: relative;
+  flex: 0 0 135px;
+  width: 135px;
+  overflow: hidden;
+  background: #f7f4d5;
+  color: #0a3323;
+  mask:
+    linear-gradient(#000 0 0) left/ calc(100% - 15px) 100% no-repeat,
+    radial-gradient(circle at left, #000 14.5px, transparent 15px) right/15px
+      30px repeat-y;
+}
+.flower {
+  position: absolute;
+  width: 300px;
+  max-width: none;
+  left: -130px;
+  bottom: -65px;
+}
+.logo {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  margin: 14px 0 1px 22px;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 7px;
+  padding: 0 11px 0 12px;
+}
+.link {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  border-radius: 24px;
+  padding: 0 9px;
+  text-decoration: none;
+  color: #0a3323;
+  font:
+    10px Cantarell,
+    sans-serif;
+  white-space: nowrap;
+}
+.link img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.link b {
+  width: 16px;
+  text-align: center;
+  font:
+    700 19px Buenard,
+    serif;
+}
+.active {
+  background: #ffb3b3;
+}
+.unavailable {
+  cursor: default;
+}
+@media (max-width: 700px) {
+  .frame {
+    padding: 0;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 100dvh;
+  }
+  .sidebar {
+    flex: none;
+    width: 100%;
+    mask: none;
+    overflow: visible;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+  .flower,
+  .logo {
+    display: none;
+  }
+  .nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 6px 2px;
+    gap: 0;
+  }
+  .link {
+    width: auto;
+    min-width: 0;
+    height: 40px;
+    padding: 4px 8px;
+    flex-direction: column;
+    gap: 0;
+    font-size: 8px;
+  }
+  .link img {
+    width: 18px;
+    height: 18px;
+  }
+  .link b {
+    line-height: 18px;
+  }
+}
+@media (min-width: 701px) {
+  .formFrame {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .categoryFormFrame {
+    padding-top: 23px;
+    padding-bottom: 23px;
+  }
+  .formFrame .layout {
+    min-height: calc(100dvh - 36px);
+  }
+  .categoryFormFrame .layout {
+    min-height: calc(100dvh - 46px);
+  }
+  .flower {
+    width: 400px;
+    left: -170px;
+    bottom: -27px;
+  }
+  .logo {
+    width: 85px;
+    height: 70px;
+    margin-left: 15px;
+  }
+}
+@media (min-width: 701px) {
+  .flower {
+    top: 315px;
+    bottom: auto;
+  }
+}

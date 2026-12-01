@@ -1,4 +1,5 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
+import FinanceLayout from "~/features/transactions/FinanceLayout";
 
 import $logo from "~/assets/images/logo.png";
 import $logoflor2 from "~/assets/images/logoflor2.png";
@@ -6,6 +7,8 @@ import $logoflor2 from "~/assets/images/logoflor2.png";
 import PageLink from "~/components/PageLink";
 
 export default function DomainLayout() {
+  const { pathname } = useLocation();
+  if (/^\/(transactions|categories)(\/|$)/.test(pathname)) return <FinanceLayout />;
   return (
     <div className="
       flex flex-col-reverse min-h-screen gap-10 
