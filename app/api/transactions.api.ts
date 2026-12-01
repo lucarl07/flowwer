@@ -46,6 +46,10 @@ export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
   });
 }
 
+export const excluirMovimentacao = (id: number) => {
+  apiFetch<void>(`/movimentacoes/${id}`, { method: "DELETE" });
+}
+
 export async function buscarSaldo() {
   return apiFetch<Saldo>("/movimentacoes/saldo")
 }
