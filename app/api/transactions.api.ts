@@ -22,7 +22,13 @@ export interface NovaMovimentacaoDados {
   // tag_ids?: number[];
 }
 
-export async function buscarMovimentacoes(pagina: number = 1) {
+export interface Saldo {
+  saldo: Centavos;
+  totalEntradas: Centavos;
+  totalSaidas: Centavos;
+}
+
+export async function buscarMovimentacoes(pagina: number = 0) {
   return apiFetch<Movimentacao[]>(`/movimentacoes?pagina=${pagina}`);
 }
 
@@ -31,5 +37,9 @@ export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
     method: "POST",
     body: JSON.stringify(dados),
   });
+}
+
+export async function buscarSaldo() {
+  return apiFetch<Saldo>("/movimentacoes/saldo")
 }
 
