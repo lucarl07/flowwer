@@ -358,3 +358,20 @@
     min-width: 0;
   }
 }
+@media (max-width: 639px) {
+  .page {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: clip;
+  }
+  .panel {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .categoryHeader {
+    flex-wrap: wrap;
+  }
+  .row {
+    min-width: 0;
+  }
+}
