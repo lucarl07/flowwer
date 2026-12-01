@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AuthInput } from "./components/AuthInput";
 import { PasswordInput } from "./components/PasswordInput";
 
 import logo from "~/assets/images/logo.png";
 import flor from "~/assets/images/flor.png";
+import { useMutation } from "@tanstack/react-query";
+import { cadastrarUsuario } from "~/api/auth.api";
 
 // MOLDURA ONDULADA
 const scallopFrame = [
@@ -22,6 +24,22 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
+  const navigate = useNavigate();
+
+  const signupMutation = useMutation({
+    mutationFn: cadastrarUsuario,
+    onSuccess: (resposta) => {
+
+      if (resposta?.token) {
+        localStorage.setItem("flowwer_token", resposta.token);
+        navigate("/dashboard");
+      
+      } else {
+        navigate("/login");
+      }
+    },
+  });
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -31,7 +49,11 @@ export default function SignupPage() {
     }
 
     setConfirmPasswordError("");
-    //chamar a API
+    signupMutation.mutate({
+      nome: name,
+      email,
+      senha: password,
+    });
   }
 
   return (
@@ -53,6 +75,12 @@ export default function SignupPage() {
             <h1 className="mb-0 text-center font-playwrite text-2xl text-darkgreen lg:text-3xl">
               create your account
             </h1>
+
+            {signupMutation.isError && (
+              <p className="text-center text-sm font-bold text-red-700">
+                {signupMutation.error.message}
+              </p>
+            )}
 
             <AuthInput
               name="name"
@@ -97,7 +125,7 @@ export default function SignupPage() {
               type="submit"
               className="mt-1 rounded-2xl bg-pink px-12 py-2 font-buenard text-lg tracking-wide text-darkgreen/60 transition hover:brightness-95"
             >
-              sign up
+              {signupMutation.isPending ? "creating account..." : "sign up"}
             </button>
 
             <p className="text-center font-playwrite text-base text-darkgreen lg:text-lg">

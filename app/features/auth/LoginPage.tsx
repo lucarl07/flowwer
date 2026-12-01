@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AuthInput } from "./components/AuthInput";
 import { PasswordInput } from "./components/PasswordInput";
 
 import logo from "~/assets/images/logo.png";
 import flor from "~/assets/images/flor.png";
+import { useMutation } from "@tanstack/react-query";
+import { fazerLogin } from "~/api/auth.api";
 
 // MOLDURA ONDULADA
 const scallopFrame = [
@@ -18,10 +20,23 @@ const scallopFrame = [
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
+  // Configurando a requisição de LOGIN com TanStack Query
+  const loginMutation = useMutation({
+    mutationFn : fazerLogin,
+    onSuccess: (resposta) => {
+      localStorage.setItem("flowwer_token", resposta.token);
+      navigate("/dashboard");
+    },
+  });
+  // API
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    //chamar a API
+    loginMutation.mutate({
+      email,
+      senha: password, // resolver isso aqui!
+    });
   }
 
   return (
@@ -53,6 +68,12 @@ export default function LoginPage() {
               flow into your account
             </h1>
 
+            {loginMutation.isError && (
+              <p className="text-center text font-bold text-red-700">
+                {loginMutation.error.message}
+              </p>
+            )}
+
             <AuthInput
               name="email"
               label="Email"
@@ -76,7 +97,7 @@ export default function LoginPage() {
               type="submit"
               className="mt-1 rounded-2xl bg-pink px-12 py-2 font-buenard text-lg tracking-wide text-darkgreen/60 transition hover:brightness-95"
             >
-              login
+              {loginMutation.isPending ? "entrando..." : "login"}
             </button>
 
             <p className="text-center font-playwrite text-base text-darkgreen lg:text-lg">
