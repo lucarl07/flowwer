@@ -442,3 +442,422 @@
     height: 2.5rem;
   }
 }
+/* Proporções das telas financeiras nas referências. */
+@media (min-width: 701px) {
+  .page {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .panel {
+    min-height: 0;
+  }
+  .transactionListPage {
+    padding: 13px 24px 0 32px;
+  }
+  .transactionListPanel {
+    min-height: calc(97.4dvh - 13px);
+    padding: 28px 18px 18px;
+  }
+  .categoryListPage {
+    padding: 18px 27px 28px 29px;
+  }
+  .categoryListPanel {
+    min-height: calc(97.4dvh - 46px);
+    padding: 0;
+  }
+  .categoryHeader {
+    padding: 24px 16px 14px 26px;
+  }
+  .categoryHeader h1 {
+    font-size: 25px;
+  }
+  .cards {
+    padding: 30px;
+    grid-template-columns: repeat(auto-fill, 167px);
+    gap: 50px;
+  }
+  .categoryCard {
+    width: 167px;
+    min-height: 166px;
+  }
+  .categoryFormPage {
+    padding: 48px 27px 70px 29px;
+  }
+  .categoryForm {
+    height: calc(97.4dvh - 118px);
+    min-height: 400px;
+  }
+  .categoryFields {
+    padding: 40px 43px 19px 20px;
+  }
+  .categoryFields label {
+    font-size: 22px;
+  }
+  .preview .categoryCard {
+    width: 211px;
+    max-width: none;
+    min-height: 210px;
+    font-family: Buenard, serif;
+  }
+  .preview .categoryCard strong {
+    font:
+      27px Buenard,
+      serif;
+  }
+  .preview .categoryCard span {
+    font:
+      23px Cantarell,
+      sans-serif;
+  }
+  .transactionFormPage {
+    padding: 15px 25px 14px 32px;
+  }
+  .transactionFormPanel {
+    height: calc(97.4dvh - 129px);
+    min-height: 430px;
+    padding: 33px 33px 22px;
+  }
+  .stats {
+    margin: 0 0 21px 18px;
+    gap: 22px;
+  }
+  .stat {
+    height: 94px;
+    padding: 12px 28px;
+  }
+  .statIcon {
+    width: 62px;
+    height: 62px;
+  }
+  .stat span {
+    font-size: 16px;
+  }
+  .stat strong {
+    font:
+      700 36px/1 Buenard,
+      serif;
+    white-space: nowrap;
+  }
+  .form {
+    column-gap: 22px;
+    row-gap: 20px;
+  }
+  .form label {
+    font-size: 22px;
+    gap: 3px;
+  }
+  .form input,
+  .form select,
+  .categoryFields input,
+  .categoryFields select {
+    min-height: 59px;
+    font-size: 24px;
+    color: #737663;
+    letter-spacing: 0.05em;
+  }
+  .form .actions {
+    margin-top: 2px;
+  }
+  .actions > * {
+    width: 235px;
+    min-width: 0;
+    font-size: 22px;
+  }
+}
+.month h1 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.month button {
+  font-size: 26px;
+}
+.filters {
+  margin: 13px 0 16px 12px;
+}
+.filters select,
+.filterPlaceholder {
+  font:
+    17px Buenard,
+    serif;
+  color: #8a8b78;
+  background: #e0dfc4;
+  border-radius: 24px;
+  border: 0;
+  min-width: 120px;
+  height: 38px;
+  padding: 0 16px;
+  text-align: center;
+}
+.filterPlaceholder {
+  cursor: not-allowed;
+}
+.description {
+  display: block;
+  line-height: 1;
+}
+.description strong {
+  display: block;
+  font-size: 34px;
+  letter-spacing: 0.02em;
+}
+.description span {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.description div {
+  display: inline;
+}
+.description small {
+  margin-left: 9px;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 20px;
+}
+.description .recurring {
+  font:
+    24px Cantarell,
+    sans-serif;
+  color: #96998a;
+}
+.description .monthly {
+  display: inline-block;
+  font:
+    17px Buenard,
+    serif;
+  background: #e0dfc4;
+  color: #8a8b78;
+  padding: 6px 15px;
+  vertical-align: middle;
+}
+.row {
+  position: relative;
+  gap: 11px;
+  padding: 15px 12px;
+}
+.budgetNotice {
+  flex-basis: 100%;
+  width: max-content;
+  max-width: max-content;
+  background: #c16c70;
+  color: #111;
+  border-radius: 11px;
+  padding: 9px 15px;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.kind {
+  font-size: 22px;
+  min-width: 126px;
+  line-height: 1;
+}
+.amount {
+  font-size: 29px;
+  min-width: 100px;
+}
+.iconButton:disabled {
+  opacity: 1;
+}
+.pagination[hidden] {
+  display: none;
+}
+.bottom {
+  justify-content: flex-end;
+}
+.categoryCard strong {
+  font-size: 19px;
+}
+.categoryCard span {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.previewType {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  .page {
+    min-height: calc(100dvh - 52px);
+    margin: 0;
+    padding: 20px 12px;
+  }
+  .panel {
+    min-height: 0;
+  }
+  .stats {
+    margin-bottom: 12px;
+  }
+  .transactionFormPanel {
+    height: auto;
+  }
+  .categoryForm {
+    min-height: 0;
+  }
+  .month h1 {
+    font-size: 25px;
+  }
+  .kind {
+    min-width: 90px;
+    font-size: 18px;
+  }
+  .amount {
+    font-size: 22px;
+    min-width: 0;
+  }
+  .description strong {
+    font-size: 27px;
+  }
+  .description span {
+    font-size: 19px;
+  }
+  .filters {
+    margin-left: 0;
+  }
+}
+@media (min-width: 701px) {
+  .transactionListPanel {
+    padding-right: 36px;
+  }
+  .transactionListPanel .date {
+    min-width: 50px;
+  }
+  .transactionListPanel .row {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .categoryListPanel {
+    min-height: calc(100dvh - 81px);
+  }
+  .categoryForm {
+    height: calc(100dvh - 160px);
+  }
+  .transactionFormPanel {
+    height: calc(100dvh - 178px);
+  }
+  .stats {
+    margin-right: 26px;
+  }
+  .form label:nth-of-type(6),
+  .form label:nth-of-type(7) {
+    margin-top: 12px;
+  }
+  .form .actions {
+    margin-top: 10px;
+  }
+}
+.visualForm label {
+  position: relative;
+}
+.visualForm label:nth-of-type(4) select {
+  border: 5px dashed #bdbda4;
+}
+.visualForm label:nth-of-type(5) input {
+  color: transparent;
+}
+.visualForm label:nth-of-type(5) input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+.visualDate {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 9px;
+  color: #858674;
+  font:
+    26px Buenard,
+    serif;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.visualTag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  border-radius: 30px;
+  background: #bcd883;
+  color: #829862;
+  padding: 6px 14px;
+  font:
+    16px Buenard,
+    serif;
+  pointer-events: none;
+}
+@media (min-width: 701px) {
+  .transactionListPanel {
+    min-height: calc(100dvh - 35px);
+  }
+  .transactionListPanel .bottom {
+    position: relative;
+    margin-top: -20px;
+    z-index: 1;
+  }
+  .transactionListPanel .bottom .primary {
+    width: 270px;
+    font-size: 19px;
+    padding: 7px 14px;
+  }
+  .categoryHeader {
+    padding-top: 26px;
+  }
+  .categoryHeader .primary {
+    font-size: 18px;
+    padding: 4px 12px;
+  }
+  .categoryForm {
+    grid-template-columns: 305px minmax(0, 1fr);
+  }
+  .categoryFields {
+    padding-left: 34px;
+  }
+  .preview .categoryCard {
+    margin-left: 20px;
+  }
+}
+@media (min-width: 701px) {
+  .transactionListPanel {
+    padding-bottom: 7px;
+  }
+}
+@media (min-width: 701px) {
+  .transactionListPanel .month {
+    margin-left: 6px;
+  }
+  .transactionListPanel .row {
+    padding-right: 19px;
+  }
+  .transactionListPanel .row button:last-of-type {
+    margin-left: 10px;
+  }
+  .transactionListPanel .date {
+    transform: translateX(-7px);
+  }
+  .transactionListPanel .description strong {
+    font-size: 36px;
+    letter-spacing: 0.04em;
+  }
+  .transactionListPanel .description > span {
+    font-size: 25px;
+  }
+  .transactionListPanel .list li:last-child {
+    border-bottom: 0;
+  }
+  .categoryHeader {
+    padding-top: 23px;
+    padding-bottom: 12px;
+  }
+  .categoryHeader .primary {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+@media (min-width: 701px) {
+  .transactionFormPage {
+    padding-bottom: 12px;
+  }
+  .categoryListPage {
+    padding-bottom: 27px;
+  }
+  .categoryFormPage {
+    padding-bottom: 66px;
+  }
+}

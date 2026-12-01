@@ -9,8 +9,14 @@ import { useBrowserQuery } from "./useBrowserQuery";
 import styles from "./Transactions.module.css";
 
 export default function TransactionsPage() {
-  const [month, setMonth] = useState(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+  const visual =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("visual");
+  const [month, setMonth] = useState(() =>
+    visual
+      ? new Date(2026, 10, 1)
+      : new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
@@ -55,8 +61,8 @@ export default function TransactionsPage() {
   const changeMonth = (amount: number) =>
     setMonth(new Date(month.getFullYear(), month.getMonth() + amount, 1));
   return (
-    <main className={styles.page}>
-      <section className={styles.panel}>
+    <main className={`${styles.page} ${styles.transactionListPage}`}>
+      <section className={`${styles.panel} ${styles.transactionListPanel}`}>
         <header className={styles.month}>
           <button onClick={() => changeMonth(-1)} aria-label="Mês anterior">
             ‹
@@ -86,6 +92,13 @@ export default function TransactionsPage() {
               )}
             </select>
           </label>
+          <button
+            className={styles.filterPlaceholder}
+            disabled
+            title="Aguardando integração de tags"
+          >
+            Tags
+          </button>
         </div>
         {transactions.isPending ? (
           <p>Carregando movimentações…</p>
@@ -117,7 +130,13 @@ export default function TransactionsPage() {
                   </span>
                 </div>
                 <div className={styles.description}>
-                  <strong>{item.descricao}</strong>
+                  <strong>
+                    {item.descricao}
+                    {visual && <span className={styles.recurring}> ⇄</span>}
+                    {visual && item.id === 2 && (
+                      <small className={styles.monthly}>mensal</small>
+                    )}
+                  </strong>
                   <span>
                     {item.categoria?.nome ??
                       (Array.isArray(categories.data)
@@ -138,7 +157,10 @@ export default function TransactionsPage() {
                   {item.tipo}
                 </span>
                 <strong className={styles.amount}>
-                  {formatCurrency(fromCentavos(item.valor as Centavos))}
+                  {formatCurrency(fromCentavos(item.valor as Centavos)).replace(
+                    /^R\$\s*/,
+                    "",
+                  )}
                 </strong>
                 <button
                   className={`${styles.iconButton} ${styles.pink}`}
@@ -156,12 +178,20 @@ export default function TransactionsPage() {
                 >
                   <img src={deleteIcon} alt="" />
                 </button>
+                {visual && item.id === 3 && (
+                  <span className={styles.budgetNotice}>
+                    essa categoria atingiu o limite do orçamento
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         )}
         <div className={styles.bottom}>
-          <div className={styles.pagination}>
+          <div
+            className={styles.pagination}
+            hidden={page === 1 && items.length < 10}
+          >
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
               Anterior
             </button>
@@ -173,14 +203,13 @@ export default function TransactionsPage() {
               Próxima
             </button>
           </div>
-          <Link className={styles.primary} to="/transactions/create">
+          <Link
+            className={styles.primary}
+            to={`/transactions/create${visual ? "?visual=1" : ""}`}
+          >
             + registrar movimentação
           </Link>
         </div>
-        <p className={styles.hint}>
-          O filtro é aplicado aos resultados da página carregada. Edição e
-          exclusão aguardam integração com a API.
-        </p>
       </section>
     </main>
   );

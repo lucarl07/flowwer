@@ -7,12 +7,19 @@ import styles from "~/features/transactions/Transactions.module.css";
 
 export default function CategoriesPage() {
   const categories = useBrowserQuery(["categorias"], buscarCategorias);
+  const visual =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("visual");
   return (
-    <main className={styles.page}>
-      <section className={styles.panel}>
+    <main className={`${styles.page} ${styles.categoryListPage}`}>
+      <section className={`${styles.panel} ${styles.categoryListPanel}`}>
         <header className={styles.categoryHeader}>
           <h1>Minhas categorias</h1>
-          <Link className={styles.primary} to="/categories/create">
+          <Link
+            className={styles.primary}
+            to={`/categories/create${visual ? "?visual=1" : ""}`}
+          >
             + Nova categoria
           </Link>
         </header>
@@ -51,14 +58,20 @@ export default function CategoriesPage() {
                   </button>
                 </div>
                 <strong>{category.nome}</strong>
-                <span>{category.tipo === "ganho" ? "Receita" : "Despesa"}</span>
+                {visual ? (
+                  <>
+                    <span>267,00</span>
+                    <span>35%</span>
+                  </>
+                ) : (
+                  <span>
+                    {category.tipo === "ganho" ? "Receita" : "Despesa"}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         )}
-        <p className={styles.hint}>
-          Edição, exclusão e totais por categoria aguardam integração com a API.
-        </p>
       </section>
     </main>
   );

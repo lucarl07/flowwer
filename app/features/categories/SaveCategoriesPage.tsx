@@ -5,16 +5,20 @@ import { criarCategoria } from "~/api/categories.api";
 import styles from "~/features/transactions/Transactions.module.css";
 
 export default function SaveCategoriesPage() {
+  const visual =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("visual");
   const { categoryId } = useParams();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(visual ? "Alimentação" : "");
   const [type, setType] = useState<"gasto" | "ganho">("gasto");
   const save = useMutation({
     mutationFn: criarCategoria,
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["categorias"] });
-      navigate("/categories");
+      navigate(`/categories${visual ? "?visual=1" : ""}`);
     },
   });
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -34,12 +38,19 @@ export default function SaveCategoriesPage() {
       </main>
     );
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.categoryFormPage}`}>
       <section className={`${styles.panel} ${styles.categoryForm}`}>
         <div className={styles.preview}>
           <div className={styles.categoryCard}>
             <strong>{name.trim() || "Nome da categoria"}</strong>
-            <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
+            {visual ? (
+              <>
+                <span>267,00</span>
+                <span>35%</span>
+              </>
+            ) : (
+              <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
+            )}
           </div>
         </div>
         <form className={styles.categoryFields} onSubmit={submit}>
@@ -53,7 +64,7 @@ export default function SaveCategoriesPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <label>
+          <label className={visual ? styles.previewType : undefined}>
             Tipo
             <select
               value={type}
@@ -67,7 +78,10 @@ export default function SaveCategoriesPage() {
             <p role="alert">Não foi possível salvar: {save.error.message}</p>
           )}
           <div className={styles.actions}>
-            <Link className={styles.primary} to="/categories">
+            <Link
+              className={styles.primary}
+              to={`/categories${visual ? "?visual=1" : ""}`}
+            >
               Cancelar
             </Link>
             <button

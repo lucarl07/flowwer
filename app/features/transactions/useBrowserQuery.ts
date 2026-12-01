@@ -8,5 +8,14 @@ export function useBrowserQuery<T>(
 ) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  return useQuery({ queryKey: key, queryFn, enabled: ready, retry: false });
+  const visual =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("visual");
+  return useQuery({
+    queryKey: [...key, visual ? "visual" : "api"],
+    queryFn,
+    enabled: ready,
+    retry: false,
+  });
 }
