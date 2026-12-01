@@ -9,7 +9,10 @@ vi.mock("~/api/categories.api", () => ({
   buscarCategorias: vi.fn(),
   criarCategoria: vi.fn(),
 }));
-vi.mock("~/api/transactions.api", () => ({ buscarMovimentacoes: vi.fn() }));
+vi.mock("~/api/transactions.api", () => ({
+  buscarMovimentacoes: vi.fn(),
+  excluirMovimentacao: vi.fn(),
+}));
 import { buscarCategorias, criarCategoria } from "~/api/categories.api";
 import { buscarMovimentacoes } from "~/api/transactions.api";
 
@@ -43,10 +46,10 @@ describe("telas financeiras", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
-      expect(criarCategoria).toHaveBeenCalledWith(
-        { nome: "Alimentação", tipo: "gasto" },
-        expect.anything(),
-      ),
+      expect(criarCategoria).toHaveBeenCalledWith({
+        nome: "Alimentação",
+        tipo: "gasto",
+      }),
     );
     expect(await screen.findByText("Lista de categorias")).toBeInTheDocument();
   });
