@@ -35,7 +35,7 @@ export default function SaveTransactionPage() {
   const dashboard = useBrowserQuery(["dashboard"], buscarResumoDashboard);
   const [description, setDescription] = useState(visual ? "Lanche" : "");
   const [value, setValue] = useState(visual ? "200,00" : "");
-  const [type, setType] = useState<"gasto" | "ganho">("gasto");
+  const [type, setType] = useState<"ENTRADA" | "SAIDA">("SAIDA");
   const [date, setDate] = useState(visual ? "2026-06-05" : "");
   const [category, setCategory] = useState(visual ? "1" : "");
   const [validation, setValidation] = useState("");
@@ -219,12 +219,12 @@ export default function SaveTransactionPage() {
               aria-label="Tipo"
               value={type}
               onChange={(e) => {
-                setType(e.target.value as "gasto" | "ganho");
+                setType(e.target.value as "ENTRADA" | "SAIDA");
                 setCategory("");
               }}
             >
-              <option value="gasto">gasto</option>
-              <option value="ganho">ganho</option>
+              <option value="ENTRADA">Saída</option>
+              <option value="SAIDA">Entrada</option>
             </select>
           </label>
           <label className={styles.third}>

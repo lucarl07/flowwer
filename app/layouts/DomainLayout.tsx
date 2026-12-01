@@ -1,5 +1,4 @@
 import { Outlet, useLocation } from "react-router";
-import FinanceLayout from "~/features/transactions/FinanceLayout";
 
 import $logo from "~/assets/images/logo.png";
 import $logoflor2 from "~/assets/images/logoflor2.png";
@@ -7,8 +6,9 @@ import $logoflor2 from "~/assets/images/logoflor2.png";
 import PageLink from "~/components/PageLink";
 
 export default function DomainLayout() {
-  const { pathname } = useLocation();
-  if (/^\/(transactions|categories)(\/|$)/.test(pathname)) return <FinanceLayout />;
+  const { search } = useLocation();
+  const visual =
+    import.meta.env.DEV && new URLSearchParams(search).has("visual");
   return (
     <div className="
       flex flex-col-reverse min-h-screen gap-10 
@@ -45,11 +45,11 @@ export default function DomainLayout() {
             <PageLink.Icon page="dashboard" />
             <PageLink.Label value="Início" hideOnMobile />
           </PageLink.Root>
-          <PageLink.Root to="/transactions">
+          <PageLink.Root to={`/transactions${visual ? "?visual=1" : ""}`}>
             <PageLink.Icon page="transactions" />
             <PageLink.Label value="Movimentações" hideOnMobile />
           </PageLink.Root>
-          <PageLink.Root to="/categories">
+          <PageLink.Root to={`/categories${visual ? "?visual=1" : ""}`}>
             <PageLink.Icon page="categories" />
             <PageLink.Label value="Categorias" hideOnMobile />
           </PageLink.Root>

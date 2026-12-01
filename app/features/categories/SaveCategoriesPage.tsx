@@ -18,7 +18,7 @@ export default function SaveCategoriesPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [name, setName] = useState(visual ? "Alimentação" : "");
-  const [type, setType] = useState<"gasto" | "ganho">("gasto");
+  const [type, setType] = useState<"SAIDA" | "ENTRADA">("SAIDA");
   const [color, setColor] = useState("#bcd883");
   const [icon, setIcon] = useState("flor");
   const existing = useBrowserQuery(
@@ -37,7 +37,7 @@ export default function SaveCategoriesPage() {
   const save = useMutation({
     mutationFn: (data: {
       nome: string;
-      tipo: "gasto" | "ganho";
+      tipo: "ENTRADA" | "SAIDA";
       cor?: string;
       icone?: string;
     }) =>
@@ -98,7 +98,7 @@ export default function SaveCategoriesPage() {
         <div className={styles.preview}>
           <div className={styles.categoryCard}>
             <strong>{name.trim() || "Nome da categoria"}</strong>
-            <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
+            <span>{type === "SAIDA" ? "Despesa" : "Receita"}</span>
           </div>
         </div>
         <form className={styles.categoryFields} onSubmit={submit}>
@@ -117,10 +117,10 @@ export default function SaveCategoriesPage() {
             <select
               aria-label="Tipo"
               value={type}
-              onChange={(e) => setType(e.target.value as "gasto" | "ganho")}
+              onChange={(e) => setType(e.target.value as "SAIDA" | "ENTRADA")}
             >
-              <option value="gasto">Despesa</option>
-              <option value="ganho">Receita</option>
+              <option value="SAIDA">Despesa</option>
+              <option value="ENTRADA">Receita</option>
             </select>
           </label>
           {visual && (

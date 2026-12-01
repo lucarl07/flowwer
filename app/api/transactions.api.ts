@@ -5,7 +5,7 @@ import { apiFetch } from "./fetch";
 export interface Movimentacao {
   id: number;
   categoria_id: number;
-  tipo: "gasto" | "ganho";
+  tipo: "ENTRADA" | "SAIDA";
   descricao: string;
   valor: number; // vem em centavos do banco
   data_movimentacao: string;

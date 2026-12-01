@@ -34,7 +34,7 @@ export const atualizarCategoria = (
   id: number,
   dados: {
     nome: string;
-    tipo: "gasto" | "ganho";
+    tipo: "ENTRADA" | "SAIDA";
     cor?: string;
     icone?: string;
   },
