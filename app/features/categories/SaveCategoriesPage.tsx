@@ -1,14 +1,84 @@
-export default function SaveCategoriesPage() {
-  /* AVISO AO RESPONSÁVEL DO COMPONENTE: 
-   * Será necessário implementar lógica para diferenciar se essa página está 
-   * sendo usada como página de adicionar um novo registro, ou de editar um 
-   * registro já existente. Para isso, use alguma função do React Router para 
-   * capturar qual a rota atual (Rotas de adição e edição são diferentes, veja
-   * em ~/app/routes.ts)! Não precisa fazer muito com os dados, o João cuida
-   * disso.
-  */
+﻿import { useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { criarCategoria } from "~/api/categories.api";
+import styles from "~/features/transactions/Transactions.module.css";
 
+export default function SaveCategoriesPage() {
+  const { categoryId } = useParams();
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const [name, setName] = useState("");
+  const [type, setType] = useState<"gasto" | "ganho">("gasto");
+  const save = useMutation({
+    mutationFn: criarCategoria,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["categorias"] });
+      navigate("/categories");
+    },
+  });
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (name.trim().length >= 3) save.mutate({ nome: name.trim(), tipo: type });
+  }
+  if (categoryId)
+    return (
+      <main className={styles.page}>
+        <section className={styles.panel}>
+          <h1>Editar categoria</h1>
+          <p>A edição depende de um endpoint compatível com a API integrada.</p>
+          <Link className={styles.primary} to="/categories">
+            Voltar
+          </Link>
+        </section>
+      </main>
+    );
   return (
-    <h1>Página de Salvar (Criar/Editar) Categoria</h1>
-  )
+    <main className={styles.page}>
+      <section className={`${styles.panel} ${styles.categoryForm}`}>
+        <div className={styles.preview}>
+          <div className={styles.categoryCard}>
+            <strong>{name.trim() || "Nome da categoria"}</strong>
+            <span>{type === "gasto" ? "Despesa" : "Receita"}</span>
+          </div>
+        </div>
+        <form className={styles.categoryFields} onSubmit={submit}>
+          <label>
+            Nome da categoria
+            <input
+              required
+              minLength={3}
+              maxLength={100}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label>
+            Tipo
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as "gasto" | "ganho")}
+            >
+              <option value="gasto">Despesa</option>
+              <option value="ganho">Receita</option>
+            </select>
+          </label>
+          {save.isError && (
+            <p role="alert">Não foi possível salvar: {save.error.message}</p>
+          )}
+          <div className={styles.actions}>
+            <Link className={styles.primary} to="/categories">
+              Cancelar
+            </Link>
+            <button
+              className={styles.secondary}
+              disabled={save.isPending || name.trim().length < 3}
+            >
+              {save.isPending ? "Salvando…" : "Salvar"}
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  );
 }
