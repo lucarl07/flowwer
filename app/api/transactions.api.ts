@@ -28,6 +28,13 @@ export interface Saldo {
   totalSaidas: Centavos;
 }
 
+export type EvolucaoMensal = {
+  mes: string; // "yyyy-MM", ex.: "2026-07"
+  saldo: Centavos;
+  receita: Centavos;
+  despesa: Centavos;
+};
+
 export async function buscarMovimentacoes(pagina: number = 0) {
   return apiFetch<Movimentacao[]>(`/movimentacoes?pagina=${pagina}`);
 }
@@ -41,5 +48,9 @@ export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
 
 export async function buscarSaldo() {
   return apiFetch<Saldo>("/movimentacoes/saldo")
+}
+
+export async function buscarEvolucaoSaldo(meses = 6): Promise<EvolucaoMensal[]> {
+  return apiFetch<EvolucaoMensal[]>(`/movimentacoes/evolucao-saldo?meses=${meses}`)
 }
 
