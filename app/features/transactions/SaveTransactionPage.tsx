@@ -2,6 +2,11 @@
 import { Link, useNavigate, useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { buscarCategorias } from "~/api/categories.api";
+import { buscarResumoDashboard } from "~/api/dashboard.api";
+import balanceIcon from "~/assets/icons/saldoatual.png";
+import expenseIcon from "~/assets/icons/despesas.png";
+import incomeIcon from "~/assets/icons/receita.png";
+import { formatCurrency, fromCentavos, type Centavos } from "~/utils/money";
 import { criarMovimentacao } from "~/api/transactions.api";
 import { parseCurrency, toCentavos } from "~/utils/money";
 import { useBrowserQuery } from "./useBrowserQuery";
@@ -12,6 +17,7 @@ export default function SaveTransactionPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const categories = useBrowserQuery(["categorias"], buscarCategorias);
+  const dashboard = useBrowserQuery(["dashboard"], buscarResumoDashboard);
   const [description, setDescription] = useState("");
   const [value, setValue] = useState("");
   const [type, setType] = useState<"gasto" | "ganho">("gasto");
@@ -29,7 +35,7 @@ export default function SaveTransactionPage() {
     event.preventDefault();
     const amount = parseCurrency(value);
     if (!description.trim()) {
-      setValidation("Informe uma descri??o.");
+      setValidation("Informe uma descrição.");
       return;
     }
     if (
@@ -63,6 +69,37 @@ export default function SaveTransactionPage() {
     );
   return (
     <main className={styles.page}>
+      <div className={styles.stats}>
+        {[
+          {
+            label: "Saldo atual",
+            icon: balanceIcon,
+            value: dashboard.data?.saldo_atual,
+          },
+          {
+            label: "Despesas",
+            icon: expenseIcon,
+            value: dashboard.data?.total_despesas,
+          },
+          {
+            label: "Receita",
+            icon: incomeIcon,
+            value: dashboard.data?.total_receitas,
+          },
+        ].map((stat) => (
+          <div className={styles.stat} key={stat.label}>
+            <img src={stat.icon} alt="" />
+            <div>
+              <span>{stat.label}</span>
+              <strong>
+                {typeof stat.value === "number" && Number.isFinite(stat.value)
+                  ? formatCurrency(fromCentavos(stat.value as Centavos))
+                  : "—"}
+              </strong>
+            </div>
+          </div>
+        ))}
+      </div>
       <section className={styles.panel}>
         <form onSubmit={submit} className={styles.form}>
           <label className={styles.half}>

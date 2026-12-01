@@ -375,3 +375,44 @@
     min-width: 0;
   }
 }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.8rem 1.25rem;
+  border-radius: 1.25rem;
+  background: #f7f4d5;
+}
+.stat img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+.stat div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.stat strong {
+  font:
+    700 1.5rem Buenard,
+    serif;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .stat img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
