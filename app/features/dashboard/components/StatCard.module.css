@@ -1,0 +1,59 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-cream, #f7f3d6);
+  color: var(--color-forest-dark, #0e2f1e);
+  border-radius: 1.5rem;
+  min-width: 0;
+}
+
+.iconCircle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.icon {
+  width: 55%;
+  height: 55%;
+  object-fit: contain;
+}
+
+.balance {
+  background: var(--color-pink, #ffb3b3);
+}
+.expense {
+  background: var(--color-teal, #14566e);
+}
+.income {
+  background: var(--color-lime, #b9dc85);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  line-height: 1;
+  min-width: 7.75rem;
+}
+
+.label {
+  font-family: var(--font-serif, "Buenard", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.value {
+  font-family: var(--font-serif, "Buenard", Georgia, serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
