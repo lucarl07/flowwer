@@ -628,22 +628,6 @@
   line-height: 1;
   padding: 4px 20px;
 }
-.description .recurring {
-  font:
-    24px Cantarell,
-    sans-serif;
-  color: #96998a;
-}
-.description .monthly {
-  display: inline-block;
-  font:
-    17px Buenard,
-    serif;
-  background: #e0dfc4;
-  color: #8a8b78;
-  padding: 6px 15px;
-  vertical-align: middle;
-}
 .row {
   position: relative;
   gap: 11px;

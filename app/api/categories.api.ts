@@ -5,7 +5,7 @@ import { apiFetch } from "./fetch";
 export interface Categoria {
   id: number;
   nome: string;
-  tipo: "gasto" | "ganho";
+  tipo: "SAIDA" | "ENTRADA";
   cor?: string;
   icone?: string;
   total_gasto?: number;
@@ -18,7 +18,7 @@ export function buscarCategorias() {
 
 export function criarCategoria(dados: {
   nome: string;
-  tipo: "gasto" | "ganho";
+  tipo: "SAIDA" | "ENTRADA";
   cor?: string;
   icone?: string;
 }) {

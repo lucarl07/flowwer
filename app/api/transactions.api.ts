@@ -5,20 +5,49 @@ import { apiFetch } from "./fetch";
 
 export interface Movimentacao {
   id: number;
-  categoria_id: number;
+  categoriaId: number;
   tipo: "ENTRADA" | "SAIDA";
   descricao: string | null;
   valor: Centavos; // vem em centavos do banco
-  data_movimentacao: string;
+  dataMovimentacao: string;
   // tags?: { id: number; nome: string }[];
 }
 
+export interface OrdenacaoPagina {
+  empty: boolean;
+  sorted: boolean;
+  unsorted: boolean;
+}
+
+export interface MetadadosPaginaMovimentacoes {
+  offset: number;
+  pageNumber: number;
+  pageSize: number;
+  paged: boolean;
+  sort: OrdenacaoPagina;
+  unpaged: boolean;
+}
+
+export interface RetornoMovimentacoes {
+  content: Movimentacao[];
+  empty: boolean;
+  first: boolean;
+  last: boolean;
+  number: number;
+  numberOfElements: number;
+  pageable: MetadadosPaginaMovimentacoes;
+  size: number;
+  sort: OrdenacaoPagina;
+  totalElements: number;
+  totalPages: number;
+}
+
 export interface NovaMovimentacaoDados {
-  categoria_id: number;
+  categoriaId: number;
   tipo: "ENTRADA" | "SAIDA";
   descricao: string | null;
   valor: Centavos; // enviar em centavos (ex: R$ 200,00 -> 20000)
-  data_movimentacao: string; // formato ISO: "2026-06-05T00:00:00Z"
+  dataMovimentacao: string; // formato LocalDate: "2026-06-05"
   // tag_ids?: number[];
 }
 
@@ -36,7 +65,11 @@ export type EvolucaoMensal = {
 };
 
 export async function buscarMovimentacoes(pagina: number = 0) {
-  return apiFetch<Movimentacao[]>(`/movimentacoes?pagina=${pagina}`);
+  return apiFetch<RetornoMovimentacoes>(`/movimentacoes?pagina=${pagina}`);
+}
+
+export async function buscarMovimentacao(id: number) {
+  return apiFetch<Movimentacao>(`/movimentacoes/${id}`);
 }
 
 export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
@@ -46,8 +79,15 @@ export async function criarMovimentacao(dados: NovaMovimentacaoDados) {
   });
 }
 
+export const atualizarMovimentacao = (id: number, data: NovaMovimentacaoDados) => {
+  apiFetch<Movimentacao>(`/movimentacoes/${id}`, { 
+    method: "PUT",
+    body: JSON.stringify(data)
+  });
+}
+
 export const excluirMovimentacao = (id: number) => {
-  apiFetch<void>(`/movimentacoes/${id}`, { method: "DELETE" });
+  return apiFetch<void>(`/movimentacoes/${id}`, { method: "DELETE" });
 }
 
 export async function buscarSaldo() {

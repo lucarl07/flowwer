@@ -4,7 +4,6 @@ import {
   buscarMovimentacoes,
   excluirMovimentacao,
 } from "~/api/transactions.api";
-import { buscarTags } from "~/api/tags.api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { buscarCategorias } from "~/api/categories.api";
 import editIcon from "~/assets/icons/ediçao/editar.png";
@@ -25,11 +24,9 @@ export default function TransactionsPage() {
       : new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
   const [category, setCategory] = useState("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [tagFilter, setTagFilter] = useState("");
   const client = useQueryClient();
-  const tags = useBrowserQuery(["tags"], buscarTags, visual);
   const remove = useMutation({
     mutationFn: excluirMovimentacao,
     onSuccess: async () => {
@@ -43,63 +40,43 @@ export default function TransactionsPage() {
     [
       "movimentacoes",
       page,
-      ...(visual ? [monthKey, category, tagFilter, search] : []),
+      ...(visual ? [monthKey, category, search] : []),
     ],
-    () =>
-      buscarMovimentacoes(
-        page,
-        10,
-        visual
-          ? {
-              mes: monthKey,
-              categoria: category,
-              tag: tagFilter,
-              busca: search,
-            }
-          : undefined,
-      ),
+    () => buscarMovimentacoes(page),
   );
   const categories = useBrowserQuery(["categorias"], buscarCategorias);
   const validResponse =
-    Array.isArray(transactions.data) &&
-    transactions.data.every(
+    transactions.data != null &&
+    Array.isArray(transactions.data.content) &&
+    transactions.data.content.every(
       (item) =>
         item &&
         typeof item.id === "number" &&
-        typeof item.categoria_id === "number" &&
-        (item.tipo === "gasto" || item.tipo === "ganho") &&
-        typeof item.descricao === "string" &&
+        typeof item.categoriaId === "number" &&
+        (item.tipo === "ENTRADA" || item.tipo === "SAIDA") &&
+        (item.descricao === null || typeof item.descricao === "string") &&
         typeof item.valor === "number" &&
         Number.isFinite(item.valor) &&
-        typeof item.data_movimentacao === "string" &&
-        /^\d{4}-\d{2}-\d{2}/.test(item.data_movimentacao) &&
-        (item.tags == null ||
-          (Array.isArray(item.tags) &&
-            item.tags.every(
-              (tag) =>
-                tag &&
-                typeof tag.id === "number" &&
-                typeof tag.nome === "string",
-            ))),
+        typeof item.dataMovimentacao === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.dataMovimentacao),
     );
-  const items = validResponse ? transactions.data! : [];
+  const pageData = validResponse ? transactions.data : undefined;
+  const items = pageData?.content ?? [];
   const filtered = items.filter((item) => {
-    const [year, monthNumber] = item.data_movimentacao
-      .slice(0, 10)
+    const [year, monthNumber] = item.dataMovimentacao
       .split("-")
       .map(Number);
     return (
       year === month.getFullYear() &&
       monthNumber === month.getMonth() + 1 &&
-      (!category || String(item.categoria_id) === category) &&
-      (!tagFilter || item.tags?.some((t) => String(t.id) === tagFilter)) &&
-      item.descricao
+      (!category || String(item.categoriaId) === category) &&
+      (item.descricao ?? "")
         .toLocaleLowerCase("pt-BR")
         .includes(search.toLocaleLowerCase("pt-BR"))
     );
   });
   const changeMonth = (amount: number) => {
-    setPage(1);
+    setPage(0);
     setMonth(new Date(month.getFullYear(), month.getMonth() + amount, 1));
   };
   return (
@@ -124,7 +101,7 @@ export default function TransactionsPage() {
             <select
               value={category}
               onChange={(e) => {
-                setPage(1);
+                setPage(0);
                 setCategory(e.target.value);
               }}
             >
@@ -138,25 +115,6 @@ export default function TransactionsPage() {
               )}
             </select>
           </label>
-          <label>
-            <span className={styles.srOnly}>Filtrar por tag</span>
-            <select
-              disabled={!visual}
-              value={tagFilter}
-              onChange={(e) => {
-                setPage(1);
-                setTagFilter(e.target.value);
-              }}
-            >
-              <option value="">Tags</option>
-              {visual &&
-                tags.data?.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nome}
-                  </option>
-                ))}
-            </select>
-          </label>
           <details>
             <summary>Pesquisar</summary>
             <label>
@@ -164,7 +122,7 @@ export default function TransactionsPage() {
               <input
                 value={search}
                 onChange={(e) => {
-                  setPage(1);
+                  setPage(0);
                   setSearch(e.target.value);
                 }}
               />
@@ -191,43 +149,27 @@ export default function TransactionsPage() {
                 <div className={styles.date}>
                   <strong>
                     {new Date(
-                      `${item.data_movimentacao.slice(0, 10)}T12:00:00`,
+                      `${item.dataMovimentacao}T12:00:00`,
                     ).toLocaleDateString("pt-BR", { day: "2-digit" })}
                   </strong>
                   <span>
-                    {new Date(`${item.data_movimentacao.slice(0, 10)}T12:00:00`)
+                    {new Date(`${item.dataMovimentacao}T12:00:00`)
                       .toLocaleDateString("pt-BR", { month: "short" })
                       .replace(".", "")}
                   </span>
                 </div>
                 <div className={styles.description}>
-                  <strong>
-                    {item.descricao}
-                    {item.repeticao && item.repeticao !== "nenhuma" && (
-                      <span className={styles.recurring}> ⇄</span>
-                    )}
-                    {item.repeticao && item.repeticao !== "nenhuma" && (
-                      <small className={styles.monthly}>{item.repeticao}</small>
-                    )}
-                  </strong>
+                  <strong>{item.descricao ?? "Sem descrição"}</strong>
                   <span>
-                    {item.categoria?.nome ??
-                      (Array.isArray(categories.data)
-                        ? categories.data
-                        : []
-                      ).find((c) => c.id === item.categoria_id)?.nome ??
+                    {(Array.isArray(categories.data) ? categories.data : [])
+                      .find((c) => c.id === item.categoriaId)?.nome ??
                       "Categoria indisponível"}
                   </span>
-                  <div>
-                    {item.tags?.map((tag) => (
-                      <small key={tag.id}>{tag.nome}</small>
-                    ))}
-                  </div>
                 </div>
                 <span
-                  className={`${styles.kind} ${item.tipo === "ganho" ? styles.income : styles.expense}`}
+                  className={`${styles.kind} ${item.tipo === "ENTRADA" ? styles.income : styles.expense}`}
                 >
-                  {item.tipo}
+                  {item.tipo === "ENTRADA" ? "Receita" : "Despesa"}
                 </span>
                 <strong className={styles.amount}>
                   {formatCurrency(fromCentavos(item.valor as Centavos)).replace(
@@ -248,32 +190,26 @@ export default function TransactionsPage() {
                       : "Edição depende de integração"
                   }
                   aria-label={
-                    visual ? `Editar ${item.descricao}` : "Editar indisponível"
+                    visual
+                      ? `Editar ${item.descricao ?? "movimentação"}`
+                      : "Editar indisponível"
                   }
                 >
                   <img src={editIcon} alt="" />
                 </Link>
                 <button
                   className={`${styles.iconButton} ${styles.green}`}
-                  disabled={!visual || remove.isPending}
+                  disabled={remove.isPending}
                   onClick={() => {
                     if (
                       window.confirm(
-                        `Excluir a movimentação "${item.descricao}"?`,
+                        `Excluir a movimentação "${item.descricao ?? "sem descrição"}"?`,
                       )
                     )
                       remove.mutate(item.id);
                   }}
-                  title={
-                    visual
-                      ? "Excluir movimentação"
-                      : "Exclusão depende de integração"
-                  }
-                  aria-label={
-                    visual
-                      ? `Excluir ${item.descricao}`
-                      : "Excluir indisponível"
-                  }
+                  title="Excluir movimentação"
+                  aria-label={`Excluir ${item.descricao ?? "movimentação"}`}
                 >
                   <img src={deleteIcon} alt="" />
                 </button>
@@ -287,14 +223,17 @@ export default function TransactionsPage() {
         <div className={styles.bottom}>
           <div
             className={styles.pagination}
-            hidden={page === 1 && items.length < 10}
+            hidden={!pageData || pageData.totalPages <= 1}
           >
-            <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            <button
+              disabled={!pageData || pageData.first}
+              onClick={() => setPage(page - 1)}
+            >
               Anterior
             </button>
-            <span>Página {page}</span>
+            <span>Página {pageData ? pageData.number + 1 : page + 1}</span>
             <button
-              disabled={items.length < 10}
+              disabled={!pageData || pageData.last}
               onClick={() => setPage(page + 1)}
             >
               Próxima

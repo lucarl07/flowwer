@@ -24,7 +24,6 @@ export default function FinanceLayout() {
     { to: "/dashboard", label: "Início", icon: home },
     { to: "/transactions", label: "Movimentações", icon: transactions },
     { to: "/categories", label: "Categorias", icon: categories },
-    { label: "Tags", glyph: "#" },
     { label: "Orçamento", glyph: "∿" },
     { to: "/goals", label: "Metas", icon: goals },
   ];

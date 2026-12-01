@@ -133,7 +133,7 @@ export default function CategoriesPage() {
                   </>
                 ) : (
                   <span>
-                    {category.tipo === "ganho" ? "Receita" : "Despesa"}
+                    {category.tipo === "ENTRADA" ? "Receita" : "Despesa"}
                   </span>
                 )}
               </li>
