@@ -11,6 +11,10 @@ import LineChart from "./components/LineChart";
 import DonutChart from "./components/DonutChart";
 import GoalProgress from "./components/GoalProgress";
 
+import { useQuery } from "@tanstack/react-query"
+import { buscarSaldo } from "~/api/transactions.api";
+import { fromCentavos, type Centavos } from "~/utils/money";
+
 import $styles from "./DashboardPage.module.css";
 
 // TODO: substituir pelos dados reais (API/loader)
@@ -34,6 +38,17 @@ const spendingByCategory = [
 const goals = [{ id: 1, name: "Viagem", current: 100, target: 900 }];
 
 export default function DashboardPage() {
+  const { data } = useQuery({
+    queryKey: ['saldos'],
+    queryFn: async () => buscarSaldo()
+  })
+
+  const BRLData = {
+    saldo: fromCentavos(data ? data.saldo : 0 as Centavos),
+    totalSaidas: fromCentavos(data ? data.totalSaidas : 0 as Centavos),
+    totalEntradas: fromCentavos(data ? data.totalEntradas : 0 as Centavos),
+  }
+
   return (
     <main className={$styles.page}>
       <img
@@ -46,26 +61,26 @@ export default function DashboardPage() {
       <header className={$styles.header}>
         <h1 className={$styles.greeting}>Olá, {userName}!</h1>
         <p className={$styles.subtitle}>
-          Aqui está um pequeno resumo das suas despesas desse mês
+          Aqui está um pequeno resumo das suas despesas desse mês...
         </p>
       </header>
 
       <div className={$styles.stats}>
         <StatCard
           label="Saldo atual"
-          value={750}
+          value={BRLData.saldo}
           icon={$iconBalance}
           variant="balance"
         />
         <StatCard
           label="Despesas"
-          value={750}
+          value={BRLData.totalSaidas} 
           icon={$iconExpense}
           variant="expense"
         />
         <StatCard
           label="Receita"
-          value={1550}
+          value={BRLData.totalEntradas} 
           icon={$iconIncome}
           variant="income"
         />
